@@ -314,7 +314,7 @@ void Application::HandleActivationDoneEvent() {
 #if CONFIG_CONNECTION_TYPE_AGORA_RTC
     // Agora path: no OTA, just show ready
     auto display = Board::GetInstance().GetDisplay();
-    display->ShowNotification("设备已就绪");
+    display->ShowNotification("Device is ready");
     display->SetChatMessage("system", "");
 
     // Start runtime binding monitor
@@ -386,7 +386,7 @@ void Application::AgoraPairingTask() {
     // Check if we already have a valid device_token
     if (api_client.HasDeviceToken()) {
         ESP_LOGI(TAG, "Found saved device_token, verifying...");
-        display->SetStatus("验证设备绑定...");
+        display->SetStatus("Verifying device binding...");
 
         int poll_after = 30;
         auto result = api_client.PollBindingStatus(poll_after);
@@ -407,13 +407,13 @@ void Application::AgoraPairingTask() {
             SetDeviceState(kDeviceStateActivating);
         }
 
-        display->SetStatus("申请配对码...");
+        display->SetStatus("Requesting pairing code...");
 
         // Step 1: Request pair code
         std::string pair_code = api_client.RequestPairCode();
         if (pair_code.empty()) {
             ESP_LOGE(TAG, "Failed to get pair code, error=%d", (int)api_client.GetLastError());
-            display->SetStatus("申请配对码失败");
+            display->SetStatus("Failed to request pairing code");
             vTaskDelay(pdMS_TO_TICKS(5000));
             continue;
         }
@@ -422,9 +422,9 @@ void Application::AgoraPairingTask() {
 
         // Step 2: Show pair code to user (TTS + display)
 #if CONFIG_CONNECTION_TYPE_AGORA_RTC
-        std::string message = "请在网页端输入配对码: " + pair_code;
+        std::string message = "Enter this pairing code on the web page: " + pair_code;
 #else
-        std::string message = "请在手机端输入配对码: " + pair_code;
+        std::string message = "Enter this pairing code on your phone: " + pair_code;
 #endif
         ShowActivationCode(pair_code, message);
 
@@ -1384,4 +1384,3 @@ void Application::ResetProtocol() {
         protocol_.reset();
     });
 }
-
